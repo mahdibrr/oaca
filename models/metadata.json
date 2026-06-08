@@ -1,0 +1,52 @@
+{
+  "clustering": {
+    "trained_at": "2026-05-21T19:04:26",
+    "metrics": {
+      "k": 6,
+      "silhouette": 0.3963,
+      "destinations": 61
+    }
+  },
+  "loadfactor": {
+    "trained_at": "2026-05-21T19:06:29",
+    "metrics": {
+      "mae": 0.0208,
+      "r2": 0.9177,
+      "n": 12970,
+      "mean": 0.6348
+    }
+  },
+  "anomaly": {
+    "trained_at": "2026-05-21T19:04:28",
+    "metrics": {
+      "flagged": 9,
+      "totalRoutes": 110
+    }
+  },
+  "noshow": {
+    "trained_at": "2026-05-21T19:06:32",
+    "metrics": {
+      "mae": 0.0012,
+      "r2": 0.9408,
+      "n": 12970,
+      "mean": 0.0457
+    }
+  },
+  "elasticity": {
+    "trained_at": "2026-05-21T19:04:31",
+    "metrics": {
+      "coefEcartTarifaire": 0.000112,
+      "r2": 0.4775,
+      "destinations": 26
+    }
+  },
+  "competitiveness": {
+    "trained_at": "2026-05-21T19:04:31",
+    "metrics": {
+      "destinations": 26,
+      "À risque": 5,
+      "À surveiller": 21,
+      "Solide": 0
+    }
+  }
+}

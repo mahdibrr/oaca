@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TUNISAIR Analytics — Tableau de Bord Opérationnel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+    <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+  </head>
+  <body>
+    <script id="pbix-info" type="application/json">{{ pbix_info | safe }}</script>
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <img
+          src="{{ url_for('static', filename='tunisair-logo.png') }}"
+          alt="TUNISAIR"
+          class="topbar-logo"
+        />
+        <span class="topbar-sep">|</span>
+        <span class="topbar-subtitle">Tableau de Bord Analytique</span>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-date" id="topbar-date"></span>
+      </div>
+    </div>
+
+    <div class="app-shell">
+
+      <!-- ===== SIDEBAR ===== -->
+      <aside class="sidebar">
+
+        <div class="brand-mark">
+          <img
+            src="{{ url_for('static', filename='tunisair-logo.png') }}"
+            alt="TUNISAIR — الخطوط التونسية"
+            class="brand-logo-img"
+          />
+        </div>
+
+        <nav class="nav-tabs" aria-label="Pages KPI">
+          <button class="active" data-page="executive">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+            Executive
+          </button>
+          <button data-page="loadfactor">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            Load Factor
+          </button>
+          <button data-page="noshow">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+            Noshow
+          </button>
+          <button data-page="slots">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
+            Plage horaire
+          </button>
+          <button data-page="finance">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"/></svg>
+            Finance
+          </button>
+          <button data-page="tunisair">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
+            Tunisair
+          </button>
+          <button data-page="quality">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            Qualité ETL
+          </button>
+        </nav>
+
+        <section class="filters">
+          <div class="filters-header">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13"><path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd"/></svg>
+            Filtres
+          </div>
+          <label>Année</label>
+          <select id="filter-year"><option value="all">Toutes</option></select>
+          <label>Région</label>
+          <select id="filter-region"><option value="all">Toutes</option></select>
+          <label>Compagnie</label>
+          <select id="filter-company"><option value="all">Toutes</option></select>
+          <label>Plage horaire</label>
+          <select id="filter-slot"><option value="all">Toutes</option></select>
+          <button id="reset-filters" class="reset-button">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
+            Réinitialiser
+          </button>
+        </section>
+
+        <div class="source-card">
+          <div class="source-dot"></div>
+          <div>
+            <span>Source active</span>
+            <strong>PBIX local</strong>
+            <small id="pbix-meta">Power BI Desktop</small>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- ===== MAIN ===== -->
+      <main class="dashboard">
+
+        <header class="hero">
+          <div class="hero-watermark" aria-hidden="true">
+            <!-- Large Tunisair gazelle watermark -->
+            <svg viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Head/ear stripes -->
+              <rect x="128" y="8"  width="54" height="10" rx="5"  fill="currentColor"/>
+              <rect x="120" y="20" width="58" height="10" rx="5"  fill="currentColor"/>
+              <!-- Neck -->
+              <rect x="90"  y="36" width="72" height="13" rx="6.5" fill="currentColor"/>
+              <!-- Body — widest in middle -->
+              <rect x="30"  y="52"  width="122" height="15" rx="7.5" fill="currentColor"/>
+              <rect x="16"  y="70"  width="130" height="17" rx="8.5" fill="currentColor"/>
+              <rect x="22"  y="90"  width="122" height="15" rx="7.5" fill="currentColor"/>
+              <rect x="40"  y="108" width="98"  height="13" rx="6.5" fill="currentColor"/>
+              <!-- Front legs -->
+              <rect x="40" y="124" width="22" height="10" rx="5" fill="currentColor"/>
+              <rect x="80" y="124" width="22" height="10" rx="5" fill="currentColor"/>
+              <rect x="38" y="137" width="18" height="9"  rx="4.5" fill="currentColor"/>
+              <rect x="82" y="137" width="18" height="9"  rx="4.5" fill="currentColor"/>
+              <!-- Tail -->
+              <rect x="2"  y="68" width="18" height="8" rx="4" fill="currentColor"/>
+              <rect x="4"  y="80" width="14" height="6" rx="3" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="hero-content">
+            <div class="hero-text">
+              <p class="eyebrow">الخطوط الجوية التونسية — Compagnie Aérienne Nationale</p>
+              <h1>Analyse Opérationnelle des Vols</h1>
+              <p class="hero-sub">KPIs temps réel · DAX · Power BI Desktop</p>
+            </div>
+            <div id="connection-status" class="status-pill">
+              <span class="pulse-dot"></span>
+              Vérification PBIX…
+            </div>
+          </div>
+        </header>
+
+        <div id="connection-alert" class="connection-alert hidden"></div>
+
+        <!-- KPI Cards -->
+        <section class="kpi-grid">
+          <article class="kpi-card kpi-green">
+            <div class="kpi-top">
+              <span class="kpi-label">Load Factor</span>
+              <div class="kpi-icon kpi-icon-green">
+                <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd"/></svg>
+              </div>
+            </div>
+            <strong id="kpi-load">--</strong>
+            <div class="kpi-bar-wrap"><div class="kpi-bar kpi-bar-green" id="kpi-load-bar"></div></div>
+            <small>Passagers / capacité</small>
+          </article>
+
+          <article class="kpi-card kpi-red">
+            <div class="kpi-top">
+              <span class="kpi-label">Taux Noshow</span>
+              <div class="kpi-icon kpi-icon-red">
+                <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+              </div>
+            </div>
+            <strong id="kpi-noshow">--</strong>
+            <div class="kpi-bar-wrap"><div class="kpi-bar kpi-bar-red" id="kpi-noshow-bar"></div></div>
+            <small>Noshow / billets vendus</small>
+          </article>
+
+          <article class="kpi-card kpi-blue">
+            <div class="kpi-top">
+              <span class="kpi-label">CA par vol</span>
+              <div class="kpi-icon kpi-icon-blue">
+                <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"/></svg>
+              </div>
+            </div>
+            <strong id="kpi-ca-vol">--</strong>
+            <small>Rentabilité moyenne</small>
+          </article>
+
+          <article class="kpi-card kpi-amber">
+            <div class="kpi-top">
+              <span class="kpi-label">Prix moyen</span>
+              <div class="kpi-icon kpi-icon-amber">
+                <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
+              </div>
+            </div>
+            <strong id="kpi-price">--</strong>
+            <small>Billet moyen TND</small>
+          </article>
+
+          <article class="kpi-card kpi-red">
+            <div class="kpi-top">
+              <span class="kpi-label">Part Tunisair</span>
+              <div class="kpi-icon kpi-icon-red">
+                <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
+              </div>
+            </div>
+            <strong id="kpi-tunisair">--</strong>
+            <div class="kpi-bar-wrap"><div class="kpi-bar kpi-bar-red" id="kpi-tunisair-bar"></div></div>
+            <small>Passagers Tunisair</small>
+          </article>
+        </section>
+
+        <!-- ======== PAGE: EXECUTIVE ======== -->
+        <section class="page active" id="page-executive">
+          <div class="panel wide">
+            <div class="panel-title">
+              <div class="panel-title-left">
+                <div class="panel-icon pi-blue"><svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg></div>
+                <h2>Évolution passagers &amp; chiffre d'affaires</h2>
+              </div>
+              <span class="panel-badge">2024 vs 2026</span>
+            </div>
+            <canvas id="chart-year"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <div class="panel-title-left">
+                <div class="panel-icon pi-amber"><svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg></div>
+                <h2>Répartition par slot</h2>
+              </div>
+              <span class="panel-badge">Charge opérationnelle</span>
+            </div>
+            <canvas id="chart-slots"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <div class="panel-title-left">
+                <div class="panel-icon pi-navy"><svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg></div>
+                <h2>Top destinations CA</h2>
+              </div>
+              <span class="panel-badge">Routes prioritaires</span>
+            </div>
+            <canvas id="chart-destinations"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <div class="panel-title-left">
+                <div class="panel-icon pi-sky"><svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg></div>
+                <h2>Compagnies principales</h2>
+              </div>
+              <span class="panel-badge">Passagers embarqués</span>
+            </div>
+            <canvas id="chart-companies"></canvas>
+          </div>
+        </section>
+
+        <!-- ======== PAGE: LOAD FACTOR ======== -->
+        <section class="page" id="page-loadfactor">
+          <div class="panel wide">
+            <div class="panel-title">
+              <div class="panel-title-left">
+                <div class="panel-icon pi-green"><svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg></div>
+                <h2>Load Factor par destination</h2>
+              </div>
+            </div>
+            <canvas id="chart-load-destination"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <div class="panel-title-left">
+                <div class="panel-icon pi-green"><svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11 4a1 1 0 10-2 0v4a1 1 0 102 0V7zm-3 1a1 1 0 10-2 0v3a1 1 0 102 0V8zM8 9a1 1 0 00-2 0v2a1 1 0 102 0V9z" clip-rule="evenodd"/></svg></div>
+                <h2>Évolution annuelle</h2>
+              </div>
+            </div>
+            <canvas id="chart-load-year"></canvas>
+          </div>
+        </section>
+
+        <!-- ======== PAGE: NOSHOW ======== -->
+        <section class="page" id="page-noshow">
+          <div class="panel wide">
+            <div class="panel-title">
+              <div class="panel-title-left">
+                <div class="panel-icon pi-red"><svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg></div>
+                <h2>Taux Noshow par compagnie</h2>
+              </div>
+            </div>
+            <canvas id="chart-noshow-company"></canvas>
+          </div>
+          <div class="metric-strip">
+            <div class="metric-card mc-red">
+              <div class="mc-icon"><svg viewBox="0 0 20 20" fill="currentColor" width="20" height="20"><path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd"/></svg></div>
+              <span>Manque à gagner</span>
+              <strong id="kpi-lost">--</strong>
+            </div>
+            <div class="metric-card mc-amber">
+              <div class="mc-icon"><svg viewBox="0 0 20 20" fill="currentColor" width="20" height="20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg></div>
+              <span>Surcharge fuel</span>
+              <strong id="kpi-fuel">--</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======== PAGE: SLOTS ======== -->
+        <section class="page" id="page-slots">
+          <div class="panel wide">
+            <div class="panel-title">
+              <div class="panel-title-left">
+                <div class="panel-icon pi-blue"><svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg></div>
+                <h2>Load Factor par plage horaire</h2>
+              </div>
+            </div>
+            <canvas id="chart-slot-load"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <div class="panel-title-left">
+                <div class="panel-icon pi-amber"><svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"/></svg></div>
+                <h2>CA par plage horaire</h2>
+              </div>
+            </div>
+            <canvas id="chart-slot-ca"></canvas>
+          </div>
+        </section>
+
+        <!-- ======== PAGE: FINANCE ======== -->
+        <section class="page" id="page-finance">
+          <div class="panel wide">
+            <div class="panel-title">
+              <div class="panel-title-left">
+                <div class="panel-icon pi-green"><svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg></div>
+                <h2>CA par destination</h2>
+              </div>
+            </div>
+            <canvas id="chart-finance-dest"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <div class="panel-title-left">
+                <div class="panel-icon pi-green"><svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg></div>
+                <h2>Chiffre d'affaires annuel</h2>
+              </div>
+            </div>
+            <canvas id="chart-finance-year"></canvas>
+          </div>
+        </section>
+
+        <!-- ======== PAGE: TUNISAIR ======== -->
+        <section class="page" id="page-tunisair">
+          <div class="panel wide">
+            <div class="panel-title">
+              <div class="panel-title-left">
+                <div class="panel-icon pi-red"><svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg></div>
+                <h2>Tunisair vs Concurrents</h2>
+              </div>
+              <span class="panel-badge">Part de marché</span>
+            </div>
+            <canvas id="chart-tunisair-vs"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <div class="panel-title-left">
+                <div class="panel-icon pi-sky"><svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg></div>
+                <h2>Lecture rapide</h2>
+              </div>
+              <span class="panel-badge">Concurrence</span>
+            </div>
+            <div id="tunisair-table" class="route-table"></div>
+          </div>
+        </section>
+
+        <!-- ======== PAGE: QUALITY ======== -->
+        <section class="page" id="page-quality">
+          <div class="panel wide">
+            <div class="panel-title">
+              <div class="panel-title-left">
+                <div class="panel-icon pi-red"><svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg></div>
+                <h2>Erreurs par raison</h2>
+              </div>
+              <span class="panel-badge">Pipeline ETL</span>
+            </div>
+            <canvas id="chart-quality"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <div class="panel-title-left">
+                <div class="panel-icon pi-navy"><svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path fill-rule="evenodd" d="M2 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm3.293 1.293a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 01-1.414-1.414L7.586 10 5.293 7.707a1 1 0 010-1.414zM11 12a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg></div>
+                <h2>État du pipeline</h2>
+              </div>
+              <span class="panel-badge">SSIS + SQL Server</span>
+            </div>
+            <div class="quality-box">
+              <div class="quality-icon">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="26" height="26"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+              </div>
+              <strong id="quality-total">--</strong>
+              <span>lignes rejetées auditées</span>
+              <p>Conservées dans <code>dbo.Erreurs_Vols</code> avec leur raison d'erreur.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+    <script>
+      (function () {
+        const el = document.getElementById('topbar-date');
+        if (!el) return;
+        el.textContent = new Date().toLocaleDateString('fr-FR', {
+          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+      })();
+    </script>
+  </body>
+</html>
